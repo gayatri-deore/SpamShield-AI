@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SpamShield AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--forest:#12372a;--green:#2b7a55;--mint:#d9eddc;--coral:#d9604c}
+*{box-sizing:border-box;margin:0}body{font-family:Manrope,sans-serif;background:#f7f5ec;color:#1f332a;line-height:1.6}
+h1,h2,h3,.num{font-family:Fraunces,serif;color:var(--forest);line-height:1.15}
+.wrap{max-width:1140px;margin:auto;padding:0 20px}
+header{background:var(--forest);color:#fff;border-radius:0 0 44px 44px;padding-bottom:130px}
+nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:20px}nav b{margin-right:auto;font-size:1.25rem}
+nav a{color:var(--mint);text-decoration:none;padding:7px 14px;border-radius:99px;font-weight:600}nav a.on,nav a:hover{background:#ffffff1f;color:#fff}
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:30px;align-items:center;padding-top:50px}
+h1{color:#fff;font-size:clamp(2.5rem,6vw,4.4rem)}.hero p{color:#c5dccb;font-size:1.1rem;margin-top:16px;max-width:520px}
+.mail{background:#fff;color:#1f332a;border-radius:18px;padding:14px 18px;margin:12px 0;box-shadow:0 14px 30px #0005;animation:float 5s ease-in-out infinite;border-left:8px solid var(--green)}
+.mail.bad{border-color:var(--coral);margin-left:40px;animation-delay:-2.5s}@keyframes float{50%{transform:translateY(-9px)}}
+@media(prefers-reduced-motion:reduce){.mail{animation:none}}
+main.wrap{margin-top:-90px;padding-bottom:50px}section{display:none}section.on{display:block}
+.card{background:#fff;border-radius:24px;padding:26px;box-shadow:0 12px 34px #12372a14;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}.two{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+.num{font-size:2.8rem;font-weight:800}
+input,textarea,select{width:100%;font:inherit;padding:14px;border:2px solid #e3e6da;border-radius:14px;margin:8px 0;background:#fdfdfa}
+input:focus,textarea:focus{outline:0;border-color:var(--green)}
+button{font:800 1rem Manrope,sans-serif;border:0;border-radius:99px;padding:12px 24px;cursor:pointer;background:var(--mint);color:var(--forest);transition:.2s}
+button:hover{transform:translateY(-2px);box-shadow:0 8px 18px #12372a26}button.go{background:var(--green);color:#fff}button.on{background:var(--forest);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.donut{width:190px;height:190px;border-radius:50%;margin:14px auto;display:grid;place-items:center}
+.donut span{width:132px;height:132px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.bar{height:12px;background:#edefe6;border-radius:9px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:var(--green)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #eceee4}
+.pill{padding:3px 12px;border-radius:99px;background:var(--mint);font-weight:800}.pill.bad{background:#f8ddd7}.scroll{overflow-x:auto}
+@media(max-width:760px){.hero,.two{grid-template-columns:1fr}.stack{display:none}}
+</style></head><body>
+<header><div class="wrap"><nav><b>🛡️ SpamShield AI</b><a href="#home">Scanner</a><a href="#dashboard">Dashboard</a><a href="#performance">Performance</a><a href="#history">History</a><a href="#about">About</a></nav>
+<div class="hero"><div><h1>Stay one step ahead of spam.</h1><p>Paste a text or an email and our machine-learning models will tell you whether it looks suspicious.</p></div>
+<div class="stack" aria-hidden="true"><div class="mail"><b>✅ Meeting notes</b><br>Here are today's notes.</div><div class="mail bad"><b>⚠️ You won a prize!</b><br>Claim your reward now.</div></div></div></div></header>
+<main class="wrap">
+<section id="home"><div class="two"><div class="card">
+<div class="row"><button id="tSMS" onclick="mode('SMS')">SMS</button><button id="tEmail" onclick="mode('Email')">Email</button></div>
+<input id="subject" placeholder="Email subject" aria-label="Email subject"><textarea id="body" rows="7" placeholder="Paste the message here" aria-label="Message"></textarea>
+<div class="row"><button class="go" id="go" onclick="scan()">Analyze message</button><button onclick="sample(1)">Try spam</button><button onclick="sample(0)">Try legitimate</button><button onclick="fill('','')">Clear</button></div></div>
+<div class="card" id="result" aria-live="polite"><h3>Your result appears here</h3><p>A prediction is a guide, not a guarantee. Never share OTPs, PINs or passwords.</p></div></div></section>
+<section id="dashboard"><div class="grid" id="kpis"></div><div class="grid"><div class="card"><h3>Spam vs legitimate</h3><div id="donut"></div></div><div class="card"><h3>SMS vs email</h3><div id="usage"></div></div></div></section>
+<section id="performance"><div id="perf" class="card">Testing the email model...</div></section>
+<section id="history"><div class="card"><h2>Scan history</h2><div class="two"><input id="q" placeholder="Search messages" oninput="draw()"><select id="f" onchange="draw()"><option value="">All scans</option><option>SMS</option><option>Email</option><option value="true">Spam</option><option value="false">Legitimate</option></select></div>
+<div class="scroll"><table id="table"></table></div><div class="row"><button class="go" onclick="csv()">Export CSV</button><button onclick="H=[];save()">Clear history</button></div></div></section>
+<section id="about"><div class="grid"><div class="card"><h3>Problem</h3>Spam and phishing can trick people into giving away money or data.</div><div class="card"><h3>How it works</h3>Text is cleaned, turned into numbers by a saved vectorizer and classified by a saved model. SMS and email use separate models.</div><div class="card"><h3>Limitations</h3>Predictions can be wrong. Links, senders and attachments are not verified.</div><div class="card"><h3>Built with</h3>Python, Flask, scikit-learn, NLTK, HTML, CSS and JavaScript.</div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let H=[];try{H=JSON.parse(localStorage.getItem('scans'))||[]}catch(e){}
+let channel='SMS',perfDone=false;
+const S={SMS:[['','Hey, are we still meeting for lunch tomorrow? Let me know.'],['','Congratulations! You won a free prize. Call now to claim your reward!']],
+Email:[['Meeting notes','Hi, please find the meeting notes attached.'],['You have won a cash prize','Congratulations! Click here now to claim your reward.']]};
+function fill(s,b){$('subject').value=s;$('body').value=b}
+function sample(i){fill(...S[channel][i])}
+function mode(m){channel=m;$('subject').hidden=m=='SMS';['SMS','Email'].forEach(x=>$('t'+x).className=x==m?'on':'');fill('','')}
+async function scan(){
+ const text=((channel=='Email'?$('subject').value+' ':'')+$('body').value).trim(),r=$('result'),ch=channel;
+ $('go').disabled=true;r.innerHTML='<h3>Checking...</h3>';
+ try{const res=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({channel:ch,text})}),d=await res.json();
+  if(!res.ok)throw Error(d.error);
+  const c=d.spam?'var(--coral)':'var(--green)';
+  r.innerHTML=`<h2 style="color:${c}">${d.spam?'⚠️ Potential spam detected':'✅ Likely legitimate'}</h2>`+(d.confidence==null?'':`<div class="num">${d.confidence}%</div>estimated spam probability<div class="bar"><i style="width:${d.confidence}%;background:${c}"></i></div>`)+`<p>${d.spam?'Do not click links or share details until you verify the sender.':'Still check unexpected requests before acting.'}</p>`;
+  H.unshift({time:new Date().toLocaleString(),channel:ch,message:text.slice(0,180),spam:d.spam,confidence:d.confidence});save();
+ }catch(e){r.innerHTML=`<h3>Could not scan</h3><p>${esc(e.message)}</p>`}
+ $('go').disabled=false}
+function save(){try{localStorage.setItem('scans',JSON.stringify(H))}catch(e){}draw()}
+function draw(){
+ const n=H.length,s=H.filter(x=>x.spam).length,p=n?Math.round(s/n*100):0;
+ $('kpis').innerHTML=[['Messages scanned',n],['Spam detected',s],['Legitimate',n-s],['Spam rate',p+'%']].map(([l,v])=>`<div class="card">${l}<div class="num">${v}</div></div>`).join('');
+ $('donut').innerHTML=n?`<div class="donut" style="background:conic-gradient(var(--coral) ${p}%,var(--green) 0)"><span><b>${p}% spam</b></span></div>`:'<p>Scan a message to see this chart.</p>';
+ $('usage').innerHTML=['SMS','Email'].map(c=>{const k=H.filter(x=>x.channel==c).length;return `<p>${c}: <b>${k}</b></p><div class="bar"><i style="width:${n?k/n*100:0}%"></i></div>`}).join('');
+ const q=$('q').value.toLowerCase(),f=$('f').value;
+ const rows=H.filter(x=>x.message.toLowerCase().includes(q)&&(!f||x.channel==f||String(x.spam)==f));
+ $('table').innerHTML='<tr><th>Time<th>Type<th>Message<th>Result<th>Spam %</tr>'+(rows.map(x=>`<tr><td>${esc(x.time)}<td>${esc(x.channel)}<td>${esc(x.message)}<td><span class="pill ${x.spam?'bad':''}">${x.spam?'Spam':'Ham'}</span><td>${esc(x.confidence??'-')}</tr>`).join('')||'<tr><td colspan="5">No matching scans.</tr>')}
+function csv(){const q=v=>'"'+String(v??'').replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"';
+ const t=['time,channel,message,spam,confidence',...H.map(x=>[x.time,x.channel,x.message,x.spam,x.confidence].map(q).join(','))].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='spamshield_history.csv';a.click()}
+async function perf(){if(perfDone)return;
+ try{const d=await(await fetch('/api/performance')).json(),m=d.matrix;
+ $('perf').className='';$('perf').innerHTML='<div class="grid">'+Object.entries(d.scores).map(([k,v])=>`<div class="card">${k}<div class="num">${(v*100).toFixed(1)}%</div><div class="bar"><i style="width:${v*100}%"></i></div></div>`).join('')+`</div><div class="grid"><div class="card"><h3>Confusion matrix</h3><table><tr><th><th>Predicted ham<th>Predicted spam</tr><tr><th>Actual ham<td>${m[0][0]}<td>${m[0][1]}</tr><tr><th>Actual spam<td>${m[1][0]}<td>${m[1][1]}</tr></table></div><div class="card"><h3>Dataset</h3><p>Ham: <b>${d.counts.ham}</b><br>Spam: <b>${d.counts.spam}</b></p><p>Email model only, tested on a 20% split.</p></div></div>`;perfDone=true}
+ catch(e){$('perf').textContent='Could not load the scores. Check the server window.'}}
+function route(){const id=location.hash.slice(1)||'home';document.querySelectorAll('section').forEach(s=>s.className=s.id==id?'on':'');document.querySelectorAll('nav a').forEach(a=>a.className=a.hash=='#'+id?'on':'');if(id=='performance')perf()}
+onhashchange=route;mode('SMS');draw();route();
+</script></body></html>
