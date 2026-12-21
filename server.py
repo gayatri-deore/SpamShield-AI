@@ -6,7 +6,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_f
 from sklearn.model_selection import train_test_split
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-path = lambda *p: os.path.join(BASE, *p)
+path = lambda *p: os.path.join(BASE, p[-1])
 load = lambda n: joblib.load(path("models", n + ".pkl"))
 sms_model, sms_vec = load("sms_model"), load("sms_vectorizer")
 email_model, email_vec = load("email_model"), load("email_vectorizer")
@@ -31,7 +31,7 @@ def email_clean(text):  # same steps as the original email page
 
 @app.get("/")
 def home():
-    return app.send_static_file("index.html")
+       return open(path("index.html"), encoding="utf-8").read()
 
 @app.post("/api/scan")
 def scan():
